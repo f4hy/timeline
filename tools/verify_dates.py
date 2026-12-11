@@ -6,8 +6,10 @@
   python3 tools/verify_dates.py             # compare years, write tools/verification.md
 
 Years follow the page's convention: negative = BCE, no year zero (-44 is 44 BCE), the same as Wikidata.
-People are compared on birth/death (P569/P570); empires on inception/dissolution (P571/P576) or
-start/end time (P580/P582); events on point in time (P585) or start/end time.
+People are compared on birth/death (P569/P570); rulers on the start/end of any position they held
+(P39/P97 qualifiers P580/P582); empires on inception/dissolution (P571/P576) or start/end time
+(P580/P582); buildings on inception (P571) and opening (P1619); events on point in time (P585),
+publication date (P577) or start/end time.
 """
 import csv, json, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
@@ -77,22 +79,35 @@ def resolve(rows):
     save(rows)
 
 
+def tval(snak, rank=None):
+    """(year, remark, rank) from a time snak, or None."""
+    dv = snak.get("datavalue")
+    if not dv or dv.get("type") != "time":
+        return None
+    v = dv["value"]
+    t = v["time"]  # e.g. "+1643-01-04T00:00:00Z" or "-0469-00-00T00:00:00Z"
+    y = int(t[: t.index("-", 1)])
+    prec = v.get("precision", 9)
+    cal = "julian" if v.get("calendarmodel", "").endswith("Q1985786") else ""
+    if prec < 9:  # decade/century/millennium: note the precision
+        cal = (cal + " " if cal else "") + {8: "decade", 7: "century", 6: "millennium"}.get(prec, f"p{prec}")
+    return (y, cal, rank)
+
+
 def years(claims, prop):
+    out = [x for c in claims.get(prop, []) if (x := tval(c.get("mainsnak", {}), c.get("rank")))]
+    out.sort(key=lambda x: x[2] != "preferred")  # preferred-rank values first
+    return out
+
+
+def held(claims, qual):
+    """Start (P580) or end (P582) years of every 'position held' (P39) or 'noble title' (P97) statement."""
     out = []
-    for c in claims.get(prop, []):
-        dv = c.get("mainsnak", {}).get("datavalue")
-        if not dv or dv.get("type") != "time":
-            continue
-        v = dv["value"]
-        t = v["time"]  # e.g. "+1643-01-04T00:00:00Z" or "-0469-00-00T00:00:00Z"
-        y = int(t[: t.index("-", 1)])
-        prec = v.get("precision", 9)
-        cal = "julian" if v.get("calendarmodel", "").endswith("Q1985786") else ""
-        if prec < 9:  # decade/century/millennium: note the precision
-            cal = (cal + " " if cal else "") + {8: "decade", 7: "century", 6: "millennium"}.get(prec, f"p{prec}")
-        out.append((y, cal, c.get("rank")))
-    # preferred-rank values first
-    out.sort(key=lambda x: x[2] != "preferred")
+    for prop in ("P39", "P97"):
+        for c in claims.get(prop, []):
+            for q in c.get("qualifiers", {}).get(qual, []):
+                if (x := tval(q, c.get("rank"))) and x not in out:
+                    out.append(x)
     return out
 
 
@@ -141,6 +156,11 @@ def verify(rows):
             label = ent.get("labels", {}).get("en", {}).get("value", "") + " — " + ent.get("descriptions", {}).get("en", {}).get("value", "")
             if r["lane"] in PEOPLE:
                 sp, sv = pick(cl, ["P569"]); ep, ev = pick(cl, ["P570"])
+            elif r["lane"] == "rul":  # reigns: any office held whose start/end matches
+                sp, sv = "P39", held(cl, "P580"); ep, ev = "P39", held(cl, "P582")
+            elif r["lane"] == "bld":  # construction: inception/start, then completion/opening
+                sp, sv = pick(cl, ["P571", "P580", "P1619"])
+                ep, ev = pick(cl, ["P1619", "P582", "P729"]) if e is not None else (None, [])
             elif r["lane"] == "emp":
                 sp, sv = pick(cl, ["P571", "P580"]); ep, ev = pick(cl, ["P576", "P582"])
             else:

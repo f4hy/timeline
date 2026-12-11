@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Who lived when</title>
-<meta name="claude:search" content="An interactive, zoomable timeline of history for building intuition about how long ago things were. Toggle lanes of scientists, philosophers, mathematicians, artists and writers, empires and major events, then zoom and drag across 5,000 years. Click anyone to highlight everyone alive at the same time and compare gaps between lives, like a museum chronology wall.">
+<meta name="claude:search" content="An interactive, zoomable timeline of history for building intuition about how long ago things were. Toggle lanes of events, empires, rulers and leaders, wonders and buildings, philosophers, mathematicians, scientists, and artists and writers, then zoom and drag across 5,000 years. Click anyone to highlight everyone alive at the same time and compare gaps between lives, like a museum chronology wall.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 /* VOICE everyday learning tool: calm, precise, a reference you return to
    IDEA a museum chronology wall: coloured lanes of lives and reigns on one true time scale
    PICTURE the zoomable timeline itself, filling the screen, with a lifetime ruler for scale
-   COLOUR white or deep night ground, ink text, one hue per lane (blue, magenta, green, ochre, brick, slate)
+   COLOUR white or deep night ground, ink text, one hue per lane (slate, brick, violet, teal, magenta, green, blue, ochre)
    TYPE Fraunces for the title, Inter Tight for everything else
    LAYOUT slim header of toggles and tools, canvas fills the middle, detail strip below; same order on a phone */
 :root{color-scheme:light dark;
@@ -20,7 +20,8 @@
 --band:light-dark(#f4f5f7,#161920);--line:light-dark(#dde0e6,#2a2e36);--panel:light-dark(#fafafb,#14171c);
 --on:light-dark(#ffffff,#101216);
 --sci:light-dark(#2459d6,#79a6ff);--phi:light-dark(#b0256c,#f281bb);--mat:light-dark(#0b7f58,#4fd29f);
---art:light-dark(#a86c12,#e8b55a);--emp:light-dark(#b42318,#f3806f);--evt:light-dark(#3b4658,#b7c3d6)}
+--art:light-dark(#a86c12,#e8b55a);--emp:light-dark(#b42318,#f3806f);--evt:light-dark(#3b4658,#b7c3d6);
+--rul:light-dark(#6b3fb8,#b9a0ff);--bld:light-dark(#0b7186,#5ccbe0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -72,7 +73,7 @@ kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:4px;p
     <button class="btn" id="zin" aria-label="Zoom in">Zoom +</button>
     <button class="btn" id="zout" aria-label="Zoom out">Zoom −</button>
     <span class="sep"></span>
-    <input id="q" list="names" placeholder="Find a person or empire" aria-label="Find a person or empire">
+    <input id="q" list="names" placeholder="Find a name" aria-label="Find a person, empire, building or event">
     <datalist id="names"></datalist>
   </div>
 </header>
@@ -85,11 +86,12 @@ const NOW=new Date().getFullYear();
 const CATS=[
  // lanes are drawn top to bottom in this order
  {id:'evt',name:'Events',kind:'v'},{id:'emp',name:'Empires & dynasties',kind:'e'},
+ {id:'rul',name:'Rulers & leaders',kind:'r'},{id:'bld',name:'Wonders & buildings',kind:'b'},
  {id:'phi',name:'Philosophers',kind:'p'},{id:'mat',name:'Mathematicians',kind:'p'},
  {id:'sci',name:'Scientists',kind:'p'},{id:'art',name:'Artists & writers',kind:'p'}];
-const RH={p:20,e:24,v:20},AX=34,REF=2.4,FONT='500 12.5px "Inter Tight",system-ui,sans-serif';
+const RH={p:20,e:24,v:20,r:20,b:20},AX=34,REF=2.4,FONT='500 12.5px "Inter Tight",system-ui,sans-serif';
 const ITEMS=[];
-// Data lives in data.csv: lane,name,start,end,approx,note,wikidata (years: negative = BCE, blank end = single moment)
+// Data lives in data.csv (see README): lane,name,start,end,approx,note,... (years: negative = BCE, blank end = single moment)
 function parseCSV(t){const rows=[];let row=[],f='',q=false;
   for(let i=0;i<t.length;i++){const ch=t[i];
     if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
@@ -120,7 +122,7 @@ const isPt=it=>it.s===it.e;
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
 const tip=document.getElementById('tip'),info=document.getElementById('info'),scaleEl=document.getElementById('scale');
 let W=800,H=500,dpr=1,v0=1450,v1=2035,sy=0,contentH=0,sel=null,hov=null,mouse=null,hits=[],col={};
-const OFF_AT_START=['emp']; // lanes hidden on a first visit
+const OFF_AT_START=['emp','rul','bld']; // lanes hidden on a first visit
 let on=new Set(CATS.map(c=>c.id).filter(id=>!OFF_AT_START.includes(id)));
 try{const s=JSON.parse(localStorage.getItem('wlw-on2')||'null');if(Array.isArray(s))on=new Set(s)}catch(e){}
 const save=()=>{try{localStorage.setItem('wlw-on2',JSON.stringify([...on]))}catch(e){}};
@@ -209,7 +211,10 @@ function draw(){
 }
 
 function hitAt(x,y){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(x>=h.x-2&&x<=h.x+h.w+2&&y>=h.y-2&&y<=h.y+h.h+2)return h.it}return null}
-const verb=(it,end)=>it.cat.kind==='p'?(end?'died':'was born'):(end?'ended':(isPt(it)?'happened':'began'));
+// how each kind of lane talks about its start, end and length
+const WORDS={p:['was born','died','lived','born'],r:['came to power','left power','ruled','came to power'],
+  b:['was begun','was completed','built over','begun'],e:['began','ended','lasted','began'],v:['began','ended','lasted','began']};
+const verb=(it,end)=>isPt(it)?(it.cat.kind==='b'?'was built':'happened'):WORDS[it.cat.kind][end?1:0];
 function relate(a,b){
   const out=[];
   if(isPt(a)&&b.cat.kind==='p'&&overl(a,b))return `${esc(b.name)} was about ${diff(b.s,a.s)} at the time.`;
@@ -223,8 +228,8 @@ function relate(a,b){
   return out.join(' ');
 }
 function facts(it){const d=diff(it.s,it.e);const p=[range(it)];
-  if(!isPt(it))p.push(it.cat.kind==='p'?`lived ${d} years`:`${d.toLocaleString()} years`);
-  p.push(isPt(it)?ago(it.s):`${it.cat.kind==='p'?'born':'began'} ${ago(it.s)}`);return p.join(' · ')}
+  const w=WORDS[it.cat.kind];if(!isPt(it))p.push(`${w[2]} ${d.toLocaleString()} year${d===1?'':'s'}`);
+  p.push(isPt(it)?ago(it.s):`${w[3]} ${ago(it.s)}`);return p.join(' · ')}
 function showTip(it,x,y){
   if(!it){tip.style.display='none';return}
   tip.innerHTML=`<b>${esc(it.name)}</b><div class="m">${esc(facts(it))}</div>${it.note?`<div>${esc(it.note)}</div>`:''}${sel&&sel!==it?`<div class="r">${relate(it,sel)}</div>`:''}`;

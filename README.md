@@ -1,6 +1,6 @@
 # Who lived when
 
-A zoomable timeline of scientists, philosophers, mathematicians, artists, empires and events.
+A zoomable timeline of events, empires, rulers, buildings, philosophers, mathematicians, scientists and artists.
 
 ## Run
 
@@ -12,7 +12,7 @@ Browsers won't let a page opened from disk read `data.csv`, so serve the folder:
 
 | column | meaning |
 |---|---|
-| lane | `sci`, `phi`, `mat`, `art`, `emp` or `evt` (lane names and colours live in `index.html`) |
+| lane | `evt`, `emp`, `rul` (rulers, dates are the reign), `bld` (buildings, dates are construction), `phi`, `mat`, `sci` or `art`; lane names, colours and order live in `index.html` |
 | name | label shown on the timeline |
 | start, end | years; negative = BCE, no year zero (-44 is 44 BCE). Leave `end` blank for a single moment |
 | approx | `y` if the dates are estimates (shown as "c." with a faded edge) |

@@ -152,6 +152,7 @@ mat,Alan Turing,1912,1954,,"Computability, codebreaking",Q7251,,
 mat,Paul Erdős,1913,1996,,"1,500 papers, Erdős number",Q173746,,
 mat,Alexander Grothendieck,1928,2014,,Modern algebraic geometry,Q77141,,
 mat,Claude Shannon,1916,2001,,"Father of information theory, the bit",Q92760,,
+mat,William Rowan Hamilton,1805,1865,,"Quaternions, Hamiltonian mechanics",Q11887,,
 art,Sophocles,-497,-406,y,Oedipus Rex,Q7235,,Born 497 or 496.
 art,Virgil,-70,-19,,Aeneid,Q1398,,
 art,Ovid,-43,17,,Metamorphoses,Q7198,,
@@ -223,7 +224,6 @@ emp,French Empire (Napoleon),1804,1815,,Napoleonic Europe,Q71084,First French Em
 emp,Austria-Hungary,1867,1918,,Dual monarchy,Q28513,,
 emp,Soviet Union,1922,1991,,Communist superpower,Q15180,,
 evt,Cuneiform writing,-3300,,y,"Proto-cuneiform appears at Uruk, c. 3350–3200 BCE",Q401,,Scholarly dates c. 3350–3200 BCE; Wikidata rounds to 3000.
-evt,Great Pyramid of Giza,-2560,,y,"Tallest building for 3,800 years",Q37200,,
 evt,Code of Hammurabi,-1754,,y,Early written law,Q93304,,c. 1755–1750 BCE. No Wikidata date.
 evt,First recorded Olympics,-776,,,Greek games at Olympia,Q188468,Ancient Olympic Games,
 evt,Founding of Rome,-753,,y,Traditional date,Q1247524,,
@@ -256,3 +256,109 @@ evt,World War II,1939,1945,,Deadliest conflict in history,Q362,,
 evt,Moon landing,1969,,,Apollo 11,Q43653,Apollo 11,20 July 1969. No Wikidata date on this entity.
 evt,Fall of the Berlin Wall,1989,,,End of the Cold War,Q69163529,,
 evt,World Wide Web,1991,,,Public web begins,Q466,,Opened to the public August 1991. No Wikidata date.
+rul,Sargon of Akkad,-2334,-2279,y,"Founded the Akkadian Empire, the first empire",Q199461,,"c. 2334–2279 BCE (middle chronology, Wikipedia). No reign dates in Wikidata."
+rul,Hammurabi,-1792,-1750,y,"King of Babylon, law code",Q36359,,
+rul,Hatshepsut,-1479,-1458,y,Female pharaoh of Egypt,Q129234,,c. 1479–1458 BCE per Wikipedia; Wikidata 1457.
+rul,Akhenaten,-1353,-1336,y,Pharaoh who imposed worship of one sun god,Q81794,,c. 1353–1336 BCE per Wikipedia; other chronologies 1351–1334.
+rul,Tutankhamun,-1332,-1323,y,"Boy pharaoh, famous tomb",Q12154,,c. 1332–1323 BCE; Wikidata uses 1333–1324. Egyptian chronologies differ by a year or two.
+rul,Ramesses II,-1279,-1213,y,Egypt's great builder pharaoh,Q1523,,1279–1213 BCE per Wikipedia; Wikidata 1212.
+rul,Nebuchadnezzar II,-605,-562,,"King of Babylon, took Jerusalem",Q12591,,
+rul,Cyrus the Great,-559,-530,,Founder of the Persian Empire,Q8423,,
+rul,Darius I,-522,-486,,"Persian king, invaded Greece",Q44387,Darius the Great,
+rul,Pericles,-461,-429,y,Leading statesman of Athens in its golden age,Q80398,,Leading figure from c. 461 (Cimon ostracised) to his death in 429; Wikidata only has a later office.
+rul,Alexander the Great,-336,-323,,Conquered from Greece to India,Q8409,,
+rul,Ashoka,-268,-232,y,Maurya emperor who embraced Buddhism,Q8589,,
+rul,Qin Shi Huang,-221,-210,,First emperor of unified China,Q7192,,
+rul,Julius Caesar,-49,-44,,Dictator of Rome,Q1048,,
+rul,Cleopatra,-51,-30,,Last ruler of Ptolemaic Egypt,Q635,,
+rul,Augustus,-27,14,,First Roman emperor,Q1405,,
+rul,Nero,54,68,,Roman emperor,Q1413,,
+rul,Trajan,98,117,,Roman Empire at its greatest extent,Q1425,,
+rul,Hadrian,117,138,,"Roman emperor, Hadrian's Wall",Q1427,,
+rul,Constantine the Great,306,337,,First Christian Roman emperor,Q8413,,
+rul,Justinian I,527,565,,"Byzantine emperor, Hagia Sophia",Q41866,,
+rul,Emperor Taizong of Tang,626,649,,Built the early Tang golden age,Q9701,,
+rul,Wu Zetian,690,705,,Only woman to rule China as emperor,Q9738,,
+rul,Harun al-Rashid,786,809,,Abbasid caliph of the Arabian Nights,Q131002,,
+rul,Charlemagne,768,814,,"King of the Franks, emperor from 800",Q3044,,
+rul,Alfred the Great,871,899,,"King of Wessex, fought the Vikings",Q83476,,
+rul,William the Conqueror,1066,1087,,Norman king of England,Q37594,,
+rul,Saladin,1174,1193,,Sultan who retook Jerusalem,Q8581,,
+rul,Genghis Khan,1206,1227,,Founder of the Mongol Empire,Q720,,
+rul,Kublai Khan,1260,1294,,Mongol ruler of China (Yuan),Q7523,,
+rul,Mansa Musa,1312,1337,y,"Mali emperor, richest of his age",Q309333,,
+rul,Timur,1370,1405,,Conqueror of Central Asia (Tamerlane),Q8462,,
+rul,Yongle Emperor,1402,1424,,"Ming emperor, Forbidden City, Zheng He",Q9965,,
+rul,Pachacuti,1438,1471,,Built the Inca Empire,Q213758,,
+rul,Mehmed II,1451,1481,,"Ottoman sultan, took Constantinople",Q34503,,
+rul,Isabella I of Castile,1474,1504,,"Sponsored Columbus, united Spain",Q45859,,
+rul,Moctezuma II,1502,1520,,Aztec emperor when the Spanish arrived,Q141791,,
+rul,Henry VIII,1509,1547,,"King of England, broke with Rome",Q38370,,
+rul,Charles V,1519,1556,,Holy Roman Emperor and King of Spain,Q32500,"Charles V, Holy Roman Emperor",
+rul,Suleiman the Magnificent,1520,1566,,Ottoman Empire at its height,Q8474,,
+rul,Akbar,1556,1605,,"Mughal emperor, religious tolerance",Q8597,,
+rul,Elizabeth I,1558,1603,,"Queen of England, age of Shakespeare",Q7207,,
+rul,Tokugawa Ieyasu,1603,1605,,Founded the Tokugawa shogunate,Q171977,,
+rul,Shah Jahan,1628,1658,,"Mughal emperor, built the Taj Mahal",Q83672,,
+rul,Louis XIV,1643,1715,,"The Sun King, Versailles",Q7742,,
+rul,Kangxi Emperor,1661,1722,,Longest-reigning Chinese emperor,Q17790,,
+rul,Peter the Great,1682,1725,,Modernised Russia,Q8479,,
+rul,Frederick the Great,1740,1786,,King of Prussia,Q33550,,
+rul,Catherine the Great,1762,1796,,Empress of Russia,Q36450,,
+rul,George Washington,1789,1797,,First US president,Q23,,
+rul,Napoleon,1799,1815,,"First Consul, then Emperor of the French",Q517,,
+rul,Queen Victoria,1837,1901,,British Empire at its height,Q9439,,
+rul,Abraham Lincoln,1861,1865,,US president through the Civil War,Q91,,
+rul,Emperor Meiji,1867,1912,,Modernised Japan,Q174231,,
+rul,Otto von Bismarck,1871,1890,,"Unified Germany, first chancellor",Q8442,,
+rul,Vladimir Lenin,1917,1924,,Led the Bolshevik revolution,Q1394,,
+rul,Joseph Stalin,1924,1953,y,Soviet dictator,Q855,,Counted from Lenin's death in 1924; general secretary from 1922.
+rul,Franklin D. Roosevelt,1933,1945,,"US president, New Deal, WWII",Q8007,,
+rul,Adolf Hitler,1933,1945,,Nazi dictator of Germany,Q352,,
+rul,Winston Churchill,1940,1945,,British wartime prime minister (again 1951–55),Q8016,,
+rul,Mao Zedong,1949,1976,,Founder of the People's Republic of China,Q5816,,
+rul,Nelson Mandela,1994,1999,,First president of democratic South Africa,Q8023,,
+bld,Stonehenge,-3000,-2000,y,Built in stages; sarsen circle c. 2500 BCE,Q39671,,Built in stages c. 3000–2000 BCE.
+bld,Great Pyramid of Giza,-2580,-2560,y,"Tallest building for 3,800 years",Q37200,,"Built during Khufu's reign (c. 2589–2566 BCE), about 20 years; finished c. 2560."
+bld,Ziggurat of Ur,-2100,,y,Temple mound of Ur-Nammu,Q202927,,
+bld,Ishtar Gate,-575,,y,Blue-tiled gate of Babylon,Q26082,,
+bld,Parthenon,-447,-432,,Temple of Athena on the Acropolis,Q10288,,Built 447–432 BCE; Wikidata has century precision only.
+bld,Colossus of Rhodes,-292,-280,y,"Bronze giant, fell in an earthquake 226 BCE",Q41553,,Built c. 292–280 BCE; Wikidata 284.
+bld,Lighthouse of Alexandria,-280,,y,"Stood for over 1,500 years",Q43244,,Built c. 280 BCE (some say 280–247).
+bld,Terracotta Army,-246,-208,y,Guardians of Qin Shi Huang's tomb,Q47672,,Work began with the tomb c. 246 BCE; finished c. 208.
+bld,Great Wall of China,-700,1644,y,"Built and rebuilt for 2,000 years; most surviving wall is Ming",Q12501,,Earliest walls c. 7th century BCE; Ming rebuilding ends 1644.
+bld,Colosseum,72,80,,Rome's great amphitheatre,Q10285,,"Begun 72 under Vespasian, opened 80 under Titus; Wikidata values are later works."
+bld,Pantheon,113,125,y,"Roman dome, still the largest unreinforced concrete dome",Q99309,"Pantheon, Rome","Built c. 113–125, dedicated c. 126."
+bld,Hadrian's Wall,122,128,y,Rome's northern frontier in Britain,Q57357,,"Begun 122, largely finished in about six years."
+bld,Pyramid of the Sun,200,,y,"Teotihuacan, Mexico",Q29238,,Built c. 200 CE (some say from c. 100). No Wikidata date.
+bld,Hagia Sophia,532,537,,"Largest cathedral for nearly 1,000 years",Q12506,,
+bld,Borobudur,780,833,y,Largest Buddhist temple,Q42798,,Built c. 780–833; Wikidata has century precision only.
+bld,Angkor Wat,1113,1150,y,Largest religious monument,Q43473,,"Built under Suryavarman II, early 12th century (c. 1113–1150)."
+bld,Notre-Dame de Paris,1163,1345,,Gothic cathedral,Q2981,,Built 1163–1345; Wikidata end 2024 is the reopening after the fire.
+bld,Alhambra,1238,1358,y,Moorish palace in Granada,Q47476,,Nasrid palace built c. 1238–1358.
+bld,Forbidden City,1406,1420,,Imperial palace in Beijing,Q80290,,Built 1406–1420; Wikidata 1923 is a later event.
+bld,Machu Picchu,1450,,y,Inca citadel in the Andes,Q676203,,
+bld,St. Peter's Basilica,1506,1626,,Vatican basilica,Q12512,,Built 1506–1626.
+bld,Taj Mahal,1632,1653,,Mughal mausoleum in Agra,Q9141,,"Begun 1631/1632, complex finished 1653."
+bld,Palace of Versailles,1661,1710,y,Louis XIV's palace,Q2946,,Louis XIV's expansion from 1661; main works to c. 1710.
+bld,St Paul's Cathedral,1675,1710,,Christopher Wren's London cathedral,Q173882,,Built 1675–1710.
+bld,Brooklyn Bridge,1869,1883,,First steel-wire suspension bridge,Q125006,,Built 1869–1883; Wikidata only has the opening.
+bld,Statue of Liberty,1886,,,Dedicated in New York Harbor,Q9202,,
+bld,Eiffel Tower,1887,1889,,Tallest structure in the world until 1930,Q243,,
+bld,Panama Canal,1904,1914,,Links Atlantic and Pacific,Q7350,,US construction 1904–1914; Wikidata only has the opening.
+bld,Empire State Building,1930,1931,,Tallest building for 40 years,Q9188,,Built 1930–1931.
+bld,Golden Gate Bridge,1933,1937,,San Francisco suspension bridge,Q44440,,Built 1933–1937; Wikidata only has the opening.
+bld,Sydney Opera House,1959,1973,,Expressionist landmark,Q45178,,Built 1959–1973; Wikidata only has the opening.
+bld,Burj Khalifa,2004,2010,,Tallest building in the world,Q12495,,
+evt,Iron working spreads,-1200,,y,Start of the Iron Age in the Near East,Q11764,Iron Age,
+evt,Phoenician alphabet,-1050,,y,Ancestor of Greek and Latin letters,Q26752,,Earliest inscriptions c. 1050 BCE; Wikidata uses 1200 for the script's origin.
+evt,First coins,-630,,y,Electrum coins of Lydia,,Lydian Lion,"Lydian electrum coins, c. 650–600 BCE (British Museum c. 650; LBMA 625–600)."
+evt,Paper,105,,,Cai Lun's papermaking reported to the Han court,Q229235,Cai Lun,Cai Lun reported paper to the court in 105 CE.
+evt,Gunpowder formula,1044,,,"First written recipe, Wujing Zongyao",Q44973,Wujing Zongyao,
+evt,Telescope,1608,,,First patent filed in the Netherlands,Q2530956,History of the telescope,"Lippershey's patent application, October 1608."
+evt,Smallpox vaccine,1796,,,Edward Jenner's first vaccination,Q40852,Edward Jenner,"Jenner's first vaccination, 14 May 1796."
+evt,First public railway,1825,,,Stockton and Darlington Railway,Q375044,Stockton and Darlington Railway,
+evt,Telephone,1876,,,Bell's patent,Q13443401,Invention of the telephone,"Bell's patent, March 1876."
+evt,Penicillin,1928,,,Fleming discovers it,Q3042914,History of penicillin,"Fleming, September 1928."
+evt,Transistor,1947,,,Invented at Bell Labs,Q2335216,History of the transistor,"Bell Labs, December 1947."
+evt,Sputnik 1,1957,,,First artificial satellite,Q80811,,Launched 4 October 1957.
