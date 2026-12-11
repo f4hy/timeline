@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who lived when</title>
+<meta name="claude:search" content="An interactive, zoomable timeline of history for building intuition about how long ago things were. Toggle lanes of scientists, philosophers, mathematicians, artists and writers, empires and major events, then zoom and drag across 5,000 years. Click anyone to highlight everyone alive at the same time and compare gaps between lives, like a museum chronology wall.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool: calm, precise, a reference you return to
+   IDEA a museum chronology wall: coloured lanes of lives and reigns on one true time scale
+   PICTURE the zoomable timeline itself, filling the screen, with a lifetime ruler for scale
+   COLOUR white or deep night ground, ink text, one hue per lane (blue, magenta, green, ochre, brick, slate)
+   TYPE Fraunces for the title, Inter Tight for everything else
+   LAYOUT slim header of toggles and tools, canvas fills the middle, detail strip below; same order on a phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101216);--ink:light-dark(#15171c,#e9eaee);--mut:light-dark(#5b626e,#9aa1ad);
+--band:light-dark(#f4f5f7,#161920);--line:light-dark(#dde0e6,#2a2e36);--panel:light-dark(#fafafb,#14171c);
+--on:light-dark(#ffffff,#101216);
+--sci:light-dark(#2459d6,#79a6ff);--phi:light-dark(#b0256c,#f281bb);--mat:light-dark(#0b7f58,#4fd29f);
+--art:light-dark(#a86c12,#e8b55a);--emp:light-dark(#b42318,#f3806f);--evt:light-dark(#3b4658,#b7c3d6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Inter Tight",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+header{padding:12px max(16px,2vw) 10px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+h1{font:600 clamp(24px,3vw,32px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0}
+#scale{color:var(--mut);font-size:14px;margin-left:auto;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,input{font:inherit;color:inherit}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:4px 12px 4px 9px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
+.chip i{width:12px;height:12px;border-radius:3px;background:var(--c);opacity:.35}
+.chip small{color:var(--mut);font-size:13px}
+.chip[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--bg))}
+.chip[aria-pressed=true] i{opacity:1}
+.btn{min-height:36px;padding:4px 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;white-space:nowrap}
+.btn:hover,.chip:hover{border-color:var(--mut)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sci);outline-offset:2px}
+.sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+#q{font-size:16px;min-height:36px;width:13em;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.stage{position:relative;flex:1;min-height:240px}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas.drag{cursor:grabbing}
+#tip{position:absolute;pointer-events:none;max-width:300px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;box-shadow:0 6px 20px rgb(0 0 0/.12);display:none;z-index:2}
+#tip b{font-size:15px}#tip .m{color:var(--mut)}#tip .r{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+#info{border-top:1px solid var(--line);background:var(--panel);padding:10px max(16px,2vw) 12px;max-height:32%;overflow-y:auto;font-size:15px}
+#info h2{font:600 20px/1.2 "Inter Tight",sans-serif;margin:0 4px 2px 0;display:inline}
+#info .m{color:var(--mut)}
+#info a{color:inherit}
+#info .cs{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+#info .cs button{border:0;border-radius:6px;padding:3px 8px;font-size:13px;cursor:pointer;background:color-mix(in srgb,var(--c) 14%,var(--bg));color:var(--ink);min-height:28px}
+#info .cs button:hover{background:color-mix(in srgb,var(--c) 28%,var(--bg))}
+.x{float:right}
+kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+@media(max-width:600px){#q{width:100%}.sep{display:none}#scale{margin-left:0}header{gap:8px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Who lived when</h1><span id="scale"></span></div>
+  <div class="row" id="chips"></div>
+  <div class="row">
+    <button class="btn" data-p="-3300,2035">All history</button>
+    <button class="btn" data-p="-800,550">Antiquity</button>
+    <button class="btn" data-p="400,1520">Middle Ages</button>
+    <button class="btn" data-p="1450,1810">Scientific revolution</button>
+    <button class="btn" data-p="1750,2035">Modern</button>
+    <span class="sep"></span>
+    <button class="btn" id="zin" aria-label="Zoom in">Zoom +</button>
+    <button class="btn" id="zout" aria-label="Zoom out">Zoom −</button>
+    <span class="sep"></span>
+    <input id="q" list="names" placeholder="Find a person or empire" aria-label="Find a person or empire">
+    <datalist id="names"></datalist>
+  </div>
+</header>
+<div class="stage" id="stage"><canvas id="cv"></canvas><div id="tip"></div></div>
+<div id="info"></div>
+<div id="probe" style="position:absolute;visibility:hidden"></div>
+<script type="module">
+{
+const NOW=new Date().getFullYear();
+const CATS=[
+ // lanes are drawn top to bottom in this order
+ {id:'evt',name:'Events',kind:'v'},{id:'emp',name:'Empires & dynasties',kind:'e'},
+ {id:'phi',name:'Philosophers',kind:'p'},{id:'mat',name:'Mathematicians',kind:'p'},
+ {id:'sci',name:'Scientists',kind:'p'},{id:'art',name:'Artists & writers',kind:'p'}];
+const RH={p:20,e:24,v:20},AX=34,REF=2.4,FONT='500 12.5px "Inter Tight",system-ui,sans-serif';
+const ITEMS=[];
+// Data lives in data.csv: lane,name,start,end,approx,note,wikidata (years: negative = BCE, blank end = single moment)
+function parseCSV(t){const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=ch}
+  if(f||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>r.some(x=>x.trim()))}
+let csvText;
+try{const r=await fetch('data.csv',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);csvText=await r.text()}
+catch(err){document.getElementById('info').innerHTML='<b>Could not load data.csv.</b> Browsers block data files for pages opened straight from disk. In this folder run <code>python3 -m http.server 8000</code> and open <code>http://localhost:8000</code>.';throw err}
+{const [head,...rows]=parseCSV(csvText);const ix=Object.fromEntries(head.map((h,i)=>[h.trim(),i]));const byId=Object.fromEntries(CATS.map(c=>[c.id,c]));
+  for(const c of CATS)c.items=[];
+  for(const r of rows){const c=byId[r[ix.lane]?.trim()];const s=parseInt(r[ix.start],10);if(!c||Number.isNaN(s))continue;
+    const e=r[ix.end]?.trim()?parseInt(r[ix.end],10):s;
+    const it={name:r[ix.name].trim(),s,e,ap:!!r[ix.approx]?.trim(),note:(r[ix.note]||'').trim(),qid:(r[ix.wikidata]||'').trim(),cat:c};c.items.push(it);ITEMS.push(it)}
+  for(const c of CATS)c.items.sort((a,b)=>a.s-b.s)}
+const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
+const astro=y=>y<0?y+1:y; // no year zero
+const diff=(a,b)=>astro(b)-astro(a);
+const fmt=y=>y<0?`${-y} BCE`:y<1000?`${y} CE`:`${y}`;
+const range=it=>{const c=it.ap?'c. ':'';if(it.s===it.e)return c+fmt(it.s);
+  if(it.s<0&&it.e<0)return `${c}${-it.s}–${-it.e} BCE`;if(it.s<0)return `${c}${-it.s} BCE – ${it.e} CE`;
+  if(it.e<1000)return `${c}${it.s}–${it.e} CE`;return `${c}${it.s}–${it.e}`};
+const ago=y=>{const d=diff(y,NOW);return d<=0?'this year':`${d.toLocaleString()} years ago`};
+const isPt=it=>it.s===it.e;
+
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
+const tip=document.getElementById('tip'),info=document.getElementById('info'),scaleEl=document.getElementById('scale');
+let W=800,H=500,dpr=1,v0=1450,v1=2035,sy=0,contentH=0,sel=null,hov=null,mouse=null,hits=[],col={};
+const OFF_AT_START=['emp']; // lanes hidden on a first visit
+let on=new Set(CATS.map(c=>c.id).filter(id=>!OFF_AT_START.includes(id)));
+try{const s=JSON.parse(localStorage.getItem('wlw-on2')||'null');if(Array.isArray(s))on=new Set(s)}catch(e){}
+const save=()=>{try{localStorage.setItem('wlw-on2',JSON.stringify([...on]))}catch(e){}};
+
+function readColors(){
+  const p=document.getElementById('probe');const get=v=>{p.style.color=`var(${v})`;return getComputedStyle(p).color};
+  col={bg:get('--bg'),ink:get('--ink'),mut:get('--mut'),band:get('--band'),line:get('--line'),on:get('--on')};
+  for(const c of CATS)c.col=get('--'+c.id);
+}
+const wcache=new Map();
+const tw=s=>{if(!wcache.has(s)){ctx.font=FONT;wcache.set(s,ctx.measureText(s).width)}return wcache.get(s)};
+function pack(){
+  wcache.clear();
+  for(const c of CATS){const rows=[],last=[];
+    for(const it of c.items){const w=tw(it.name),fits=(it.e-it.s)*REF>=w+12;
+      const ext=isPt(it)?it.s+(w+22)/REF:it.e+(fits?6:w+16)/REF;
+      let r=rows.findIndex(x=>x<=it.s);if(r<0){r=rows.length;rows.push(0);last.push(null)}
+      rows[r]=ext;it.row=r;it.next=null;if(last[r])last[r].next=it;last[r]=it}
+    c.rows=rows.length}
+  layout();
+}
+function layout(){
+  let y=AX+12;
+  for(const c of CATS){c.y=null;if(!on.has(c.id))continue;c.y=y;y+=24;const rh=RH[c.kind];
+    for(const it of c.items){it.cy=y+it.row*rh;it.h=rh}y+=c.rows*rh+18}
+  contentH=y;clampY();
+}
+const clampY=()=>{sy=Math.max(0,Math.min(sy,contentH-H+20))};
+function clampX(){let span=Math.min(6400,Math.max(12,v1-v0));const m=(v0+v1)/2;v0=m-span/2;v1=m+span/2;
+  if(v0<-3500){v1+=-3500-v0;v0=-3500}if(v1>2100){v0-=v1-2100;v1=2100}}
+const X=y=>(y-v0)*W/(v1-v0);
+const yearAt=x=>v0+x/W*(v1-v0);
+function pickStep(k){for(const s of [1,2,5,10,20,25,50,100,200,250,500,1000])if(s*k>=84)return s;return 1000}
+const rr=(x,y,w,h,r)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,Math.min(r,w/2,h/2));else ctx.rect(x,y,w,h)};
+const overl=(a,b)=>a.s<=b.e&&a.e>=b.s;
+
+let pending=false;const req=()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw()})}};
+function draw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=col.bg;ctx.fillRect(0,0,W,H);
+  const k=W/(v1-v0),step=pickStep(k);
+  for(let t=Math.floor(v0/step)*step;t<v1;t+=step){if(((Math.floor(t/step)%2)+2)%2===0){ctx.fillStyle=col.band;ctx.fillRect(X(t),AX,step*k,H)}}
+  if(sel){const a=X(sel.s),b=Math.max(X(sel.e),a+2);ctx.fillStyle=sel.cat.col;ctx.globalAlpha=.1;ctx.fillRect(a,AX,b-a,H);ctx.globalAlpha=.7;
+    ctx.fillRect(a,AX,1.5,H);ctx.fillRect(b-1.5,AX,1.5,H);ctx.globalAlpha=1}
+  hits=[];ctx.font=FONT;ctx.textBaseline='middle';
+  for(const c of CATS){if(c.y==null)continue;const hy=c.y-sy;
+    if(hy>-30&&hy<H){ctx.font='600 13px "Inter Tight",system-ui,sans-serif';const lab=`${c.name}`;const lw=ctx.measureText(lab).width;
+      ctx.fillStyle=col.bg;ctx.globalAlpha=.85;ctx.fillRect(8,hy+2,lw+28,20);ctx.globalAlpha=1;
+      ctx.fillStyle=c.col;rr(12,hy+7,10,10,2);ctx.fill();ctx.fillStyle=col.ink;ctx.textAlign='left';ctx.fillText(lab,28,hy+12.5);ctx.font=FONT}
+    for(const it of c.items){
+      const y=it.cy-sy;if(y<AX-it.h||y>H)continue;
+      const x0=X(it.s),x1=X(it.e);if(x1<-400||x0>W)continue;
+      const dim=sel&&it!==sel&&!overl(it,sel);ctx.globalAlpha=dim?.22:1;
+      const bh=it.h-6,by=y+3,w=tw(it.name);
+      if(isPt(it)){const s=5;ctx.fillStyle=c.col;ctx.beginPath();ctx.moveTo(x0,by+bh/2-s);ctx.lineTo(x0+s,by+bh/2);ctx.lineTo(x0,by+bh/2+s);ctx.lineTo(x0-s,by+bh/2);ctx.fill();
+        const room=it.next?X(it.next.s)-x0-14:1e9;
+        if(room>=w+8||it===sel||it===hov){ctx.fillStyle=col.ink;ctx.textAlign='left';ctx.fillText(it.name,x0+9,by+bh/2+.5);hits.push({x:x0+6,y:by,w:w+6,h:bh,it})}
+        hits.push({x:x0-7,y:by,w:14,h:bh,it});
+      }else{
+        const bw=Math.max(2,x1-x0);ctx.fillStyle=c.col;
+        if(it.ap){const g=ctx.createLinearGradient(x0,0,x0+Math.min(bw*.25,24),0);g.addColorStop(0,'transparent');g.addColorStop(1,c.col);ctx.fillStyle=g}
+        rr(x0,by,bw,bh,3);ctx.fill();
+        if(it===sel||it===hov){ctx.strokeStyle=col.ink;ctx.lineWidth=it===sel?2:1.2;rr(x0-1,by-1,bw+2,bh+2,4);ctx.stroke()}
+        hits.push({x:x0,y:by,w:bw,h:bh,it});
+        const vx0=Math.max(x0,0)+6,room=Math.min(x1,W)-vx0-4;
+        if(room>=w){ctx.fillStyle=col.on;ctx.textAlign='left';ctx.fillText(it.name,vx0,by+bh/2+.5)}
+        else{const space=(it.next?X(it.next.s):1e9)-x1-10;
+          if(space>=w+4||it===sel||it===hov){ctx.fillStyle=col.ink;ctx.textAlign='left';ctx.fillText(it.name,x1+5,by+bh/2+.5);hits.push({x:x1+3,y:by,w:w+4,h:bh,it})}}
+      }
+      ctx.globalAlpha=1;
+    }
+  }
+  const nx=X(NOW);if(nx<W){ctx.fillStyle=col.ink;ctx.globalAlpha=.5;ctx.fillRect(nx,AX,1,H);ctx.globalAlpha=1}
+  if(mouse&&mouse.y>AX){ctx.strokeStyle=col.mut;ctx.setLineDash([3,4]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(mouse.x+.5,AX);ctx.lineTo(mouse.x+.5,H);ctx.stroke();ctx.setLineDash([])}
+  // axis
+  ctx.fillStyle=col.bg;ctx.fillRect(0,0,W,AX);ctx.fillStyle=col.line;ctx.fillRect(0,AX-1,W,1);
+  ctx.font='500 13px "Inter Tight",system-ui,sans-serif';ctx.textAlign='center';
+  for(let t=Math.ceil(v0/step)*step;t<=v1;t+=step){const x=X(t);ctx.fillStyle=col.line;ctx.fillRect(x,AX-7,1,7);ctx.fillStyle=col.mut;ctx.fillText(t===0?'1 CE':fmt(t),x,AX/2)}
+  if(mouse&&mouse.y>AX){const y=Math.round(yearAt(mouse.x));const lab=`${fmt(y)} · ${ago(y)}`;ctx.font='600 13px "Inter Tight",system-ui,sans-serif';
+    const lw=ctx.measureText(lab).width+16,lx=Math.max(4,Math.min(W-lw-4,mouse.x-lw/2));ctx.fillStyle=col.ink;rr(lx,6,lw,22,6);ctx.fill();ctx.fillStyle=col.bg;ctx.fillText(lab,lx+lw/2,17.5)}
+  // lifetime ruler
+  const L=80*k;if(L>=3&&L<W*.6){const y=H-16;ctx.fillStyle=col.bg;ctx.globalAlpha=.9;ctx.fillRect(10,y-12,L+140,24);ctx.globalAlpha=1;
+    ctx.fillStyle=col.ink;ctx.fillRect(16,y-1,L,2.5);ctx.fillRect(16,y-6,1.5,12);ctx.fillRect(16+L-1.5,y-6,1.5,12);
+    ctx.font=FONT;ctx.textAlign='left';ctx.fillStyle=col.ink;ctx.fillText('one 80-year lifetime',22+L,y+.5)}
+  if(contentH>H){const th=Math.max(30,H*(H-AX)/contentH),ty=AX+(H-AX-th)*sy/Math.max(1,contentH-H+20);ctx.fillStyle=col.mut;ctx.globalAlpha=.35;rr(W-6,ty,4,th,2);ctx.fill();ctx.globalAlpha=1}
+  const span=Math.round(v1-v0);scaleEl.textContent=`Showing ${span.toLocaleString()} years ≈ ${(span/80).toFixed(span<800?1:0)} lifetimes of 80 years`;
+}
+
+function hitAt(x,y){for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(x>=h.x-2&&x<=h.x+h.w+2&&y>=h.y-2&&y<=h.y+h.h+2)return h.it}return null}
+const verb=(it,end)=>it.cat.kind==='p'?(end?'died':'was born'):(end?'ended':(isPt(it)?'happened':'began'));
+function relate(a,b){
+  const out=[];
+  if(isPt(a)&&b.cat.kind==='p'&&overl(a,b))return `${esc(b.name)} was about ${diff(b.s,a.s)} at the time.`;
+  if(isPt(b)&&a.cat.kind==='p'&&overl(a,b))return `${esc(a.name)} was about ${diff(a.s,b.s)} at the time of ${esc(b.name)}.`;
+  const d=diff(b.s,a.s);
+  out.push(d===0?`Same start year as ${esc(b.name)}.`:`${esc(a.name)} ${verb(a)} ${Math.abs(d).toLocaleString()} years ${d>0?'after':'before'} ${esc(b.name)} ${verb(b)}.`);
+  const ov=Math.min(astro(a.e),astro(b.e))-Math.max(astro(a.s),astro(b.s));
+  if(ov>0&&!isPt(a)&&!isPt(b))out.push(`Overlapped for ${ov.toLocaleString()} years.`);
+  else if(a.s>b.e)out.push(`That is ${diff(b.e,a.s).toLocaleString()} years after ${esc(b.name)} ${verb(b,1)}.`);
+  else if(b.s>a.e)out.push(`${esc(a.name)} ${verb(a,1)} ${diff(a.e,b.s).toLocaleString()} years before ${esc(b.name)} ${verb(b)}.`);
+  return out.join(' ');
+}
+function facts(it){const d=diff(it.s,it.e);const p=[range(it)];
+  if(!isPt(it))p.push(it.cat.kind==='p'?`lived ${d} years`:`${d.toLocaleString()} years`);
+  p.push(isPt(it)?ago(it.s):`${it.cat.kind==='p'?'born':'began'} ${ago(it.s)}`);return p.join(' · ')}
+function showTip(it,x,y){
+  if(!it){tip.style.display='none';return}
+  tip.innerHTML=`<b>${esc(it.name)}</b><div class="m">${esc(facts(it))}</div>${it.note?`<div>${esc(it.note)}</div>`:''}${sel&&sel!==it?`<div class="r">${relate(it,sel)}</div>`:''}`;
+  tip.style.display='block';const tw2=tip.offsetWidth,th=tip.offsetHeight;
+  tip.style.left=Math.max(4,Math.min(W-tw2-4,x+14))+'px';tip.style.top=(y+th+20>H?y-th-12:y+16)+'px';
+}
+function renderInfo(){
+  if(!sel){info.innerHTML=`<span class="m">Drag to pan, scroll or pinch to zoom. <b style="color:var(--ink)">Click any bar</b> to light up everyone alive at the same time and compare gaps on hover. Shift-click a lane button to show only that lane. Keys: <kbd>+</kbd> <kbd>−</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>/</kbd> <kbd>Esc</kbd>.</span>`;return}
+  const cs=ITEMS.filter(i=>i!==sel&&on.has(i.cat.id)&&overl(i,sel)).sort((a,b)=>a.s-b.s);
+  info.innerHTML=`<button class="btn x" id="clr">Clear</button><h2>${esc(sel.name)}</h2> <span class="m">${esc(facts(sel))}</span>${sel.note?`<div>${esc(sel.note)}</div>`:''}${/^Q\d+$/.test(sel.qid)?`<div class="m">Source: <a href="https://www.wikidata.org/wiki/${sel.qid}">Wikidata ${sel.qid}</a></div>`:''}
+  <div class="m" style="margin-top:6px">${isPt(sel)?'Alive or under way at the time':'At the same time'} (${cs.length}):</div>
+  <div class="cs">${cs.map(i=>`<button style="--c:${i.cat.col}" data-n="${esc(i.name)}">${esc(i.name)}</button>`).join('')}</div>`;
+}
+function select(it,fly){sel=it;renderInfo();if(it&&fly){if(!on.has(it.cat.id)){on.add(it.cat.id);syncChips();layout()}
+  const span=Math.max(it.e-it.s,60)*3.2,m=(it.s+it.e)/2;flyTo(m-span/2,m+span/2);sy=it.cy-H/2;clampY()}req()}
+info.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='clr')return select(null);
+  const it=ITEMS.find(i=>i.name===b.dataset.n);if(it){const vis=X(it.e)>0&&X(it.s)<W;select(it,!vis);if(vis){sy=it.cy-H/2;clampY();req()}}});
+
+let anim=null;
+function flyTo(a,b){const s0=v0,s1=v1,t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:450;cancelAnimationFrame(anim);
+  const step=t=>{const p=dur?Math.min(1,(t-t0)/dur):1,e=1-(1-p)**3;v0=s0+(a-s0)*e;v1=s1+(b-s1)*e;clampX();draw();if(p<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+function zoomAt(x,f){const y=yearAt(x),span=(v1-v0)*f;if(span<12||span>6400)return;v0=y-x/W*span;v1=v0+span;clampX();req()}
+
+const chips=document.getElementById('chips');
+chips.innerHTML=CATS.map(c=>`<button class="chip" id="c-${c.id}" data-c="${c.id}" style="--c:var(--${c.id})"><i></i>${c.name} <small>${c.items.length}</small></button>`).join('')+`<button class="btn" id="all">All</button>`;
+function syncChips(){for(const c of CATS)document.getElementById('c-'+c.id).setAttribute('aria-pressed',on.has(c.id))}
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='all'){on=new Set(CATS.map(c=>c.id))}else{const id=b.dataset.c;
+    if(e.shiftKey||e.altKey)on=new Set([id]);else on.has(id)?on.delete(id):on.add(id)}
+  if(sel&&!on.has(sel.cat.id))sel=null;syncChips();save();layout();renderInfo();req()});
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const [a,c]=b.dataset.p.split(',').map(Number);flyTo(a,c)}));
+document.getElementById('zin').onclick=()=>zoomAt(W/2,.6);document.getElementById('zout').onclick=()=>zoomAt(W/2,1/.6);
+const q=document.getElementById('q');document.getElementById('names').innerHTML=ITEMS.map(i=>`<option value="${esc(i.name)}">`).join('');
+function find(){const v=q.value.trim().toLowerCase();if(!v)return;const it=ITEMS.find(i=>i.name.toLowerCase()===v)||ITEMS.find(i=>i.name.toLowerCase().includes(v));if(it){select(it,true);q.blur()}}
+q.addEventListener('change',find);q.addEventListener('keydown',e=>{if(e.key==='Enter')find()});
+
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const ptrs=new Map();let drag=null,pinch=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=pos(e);ptrs.set(e.pointerId,p);
+  if(ptrs.size===1)drag={...p,v0,v1,sy,moved:false};
+  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,v0,v1,y:yearAt((a.x+b.x)/2)};drag=null}});
+cv.addEventListener('pointermove',e=>{const p=pos(e);if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,p);mouse=p;
+  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];const span=(pinch.v1-pinch.v0)*pinch.d/(Math.hypot(a.x-b.x,a.y-b.y)||1);
+    if(span>=12&&span<=6400){v0=pinch.y-(a.x+b.x)/2/W*span;v1=v0+span;clampX()}hov=null;showTip(null)}
+  else if(drag){const dx=p.x-drag.x,dy=p.y-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){drag.moved=true;cv.classList.add('drag')}
+    if(drag.moved){const span=drag.v1-drag.v0;v0=drag.v0-dx/W*span;v1=v0+span;clampX();sy=drag.sy-dy;clampY();hov=null;showTip(null)}}
+  else{hov=hitAt(p.x,p.y);showTip(hov,p.x,p.y);cv.style.cursor=hov?'pointer':''}
+  req()});
+const end=e=>{const p=pos(e);if(drag&&!drag.moved&&e.type==='pointerup'){const it=hitAt(p.x,p.y);select(it===sel?null:it,false);showTip(it&&e.pointerType==='mouse'?it:null,p.x,p.y)}
+  ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)drag=null;cv.classList.remove('drag');req()};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+cv.addEventListener('pointerleave',()=>{if(!ptrs.size){mouse=null;hov=null;showTip(null);req()}});
+cv.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e);
+  if(e.shiftKey){sy+=e.deltaY;clampY()}
+  else if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){const span=v1-v0;v0+=e.deltaX/W*span;v1+=e.deltaX/W*span;clampX()}
+  else zoomAt(p.x,Math.exp(e.deltaY*(e.deltaMode?.05:.0018)));
+  showTip(null);req()},{passive:false});
+cv.addEventListener('dblclick',e=>{const p=pos(e);zoomAt(p.x,.5)});
+addEventListener('keydown',e=>{if(e.target===q)return;const span=v1-v0;
+  if(e.key==='+'||e.key==='=')zoomAt(W/2,.7);else if(e.key==='-'||e.key==='_')zoomAt(W/2,1/.7);
+  else if(e.key==='ArrowLeft'){v0-=span*.12;v1-=span*.12;clampX()}else if(e.key==='ArrowRight'){v0+=span*.12;v1+=span*.12;clampX()}
+  else if(e.key==='ArrowUp'){sy-=60;clampY()}else if(e.key==='ArrowDown'){sy+=60;clampY()}
+  else if(e.key==='Escape')select(null);else if(e.key==='/'){e.preventDefault();q.focus()}else return;req()});
+
+function resize(){dpr=window.devicePixelRatio||1;W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);clampY();draw()}
+readColors();syncChips();pack();renderInfo();
+const ro=new ResizeObserver(resize);ro.observe(stage);
+const mo=new MutationObserver(()=>{readColors();req()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();req()});
+if(document.fonts)document.fonts.ready.then(()=>{pack();req()});
+}
+</script>
+</body>
+</html>
