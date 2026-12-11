@@ -14,7 +14,7 @@ Browsers won't let a page opened from disk read `data.csv`, so serve the folder:
 |---|---|
 | lane | `evt`, `emp`, `rul` (rulers, dates are the reign), `bld` (buildings, dates are construction), `phi`, `mat`, `sci` or `art`; lane names, colours and order live in `index.html` |
 | name | label shown on the timeline |
-| start, end | years; negative = BCE, no year zero (-44 is 44 BCE). Leave `end` blank for a single moment |
+| start, end | years; negative = BCE, no year zero (-44 is 44 BCE). Leave `end` blank for a single moment, or write `present` for someone alive or something ongoing |
 | approx | `y` if the dates are estimates (shown as "c." with a faded edge) |
 | note | one line shown on hover |
 | wikidata | Wikidata id used to check the dates, e.g. `Q935` |

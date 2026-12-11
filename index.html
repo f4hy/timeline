@@ -106,18 +106,18 @@ catch(err){document.getElementById('info').innerHTML='<b>Could not load data.csv
 {const [head,...rows]=parseCSV(csvText);const ix=Object.fromEntries(head.map((h,i)=>[h.trim(),i]));const byId=Object.fromEntries(CATS.map(c=>[c.id,c]));
   for(const c of CATS)c.items=[];
   for(const r of rows){const c=byId[r[ix.lane]?.trim()];const s=parseInt(r[ix.start],10);if(!c||Number.isNaN(s))continue;
-    const e=r[ix.end]?.trim()?parseInt(r[ix.end],10):s;
-    const it={name:r[ix.name].trim(),s,e,ap:!!r[ix.approx]?.trim(),note:(r[ix.note]||'').trim(),qid:(r[ix.wikidata]||'').trim(),cat:c};c.items.push(it);ITEMS.push(it)}
+    const et=(r[ix.end]||'').trim(),live=et==='present',e=live?NOW:et?parseInt(et,10):s;
+    const it={name:r[ix.name].trim(),s,e,live,ap:!!r[ix.approx]?.trim(),note:(r[ix.note]||'').trim(),qid:(r[ix.wikidata]||'').trim(),cat:c};c.items.push(it);ITEMS.push(it)}
   for(const c of CATS)c.items.sort((a,b)=>a.s-b.s)}
 const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
 const astro=y=>y<0?y+1:y; // no year zero
 const diff=(a,b)=>astro(b)-astro(a);
 const fmt=y=>y<0?`${-y} BCE`:y<1000?`${y} CE`:`${y}`;
-const range=it=>{const c=it.ap?'c. ':'';if(it.s===it.e)return c+fmt(it.s);
+const range=it=>{const c=it.ap?'c. ':'';if(it.live)return `${c}${fmt(it.s)} – present`;if(it.s===it.e)return c+fmt(it.s);
   if(it.s<0&&it.e<0)return `${c}${-it.s}–${-it.e} BCE`;if(it.s<0)return `${c}${-it.s} BCE – ${it.e} CE`;
   if(it.e<1000)return `${c}${it.s}–${it.e} CE`;return `${c}${it.s}–${it.e}`};
 const ago=y=>{const d=diff(y,NOW);return d<=0?'this year':`${d.toLocaleString()} years ago`};
-const isPt=it=>it.s===it.e;
+const isPt=it=>it.s===it.e&&!it.live;
 
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
 const tip=document.getElementById('tip'),info=document.getElementById('info'),scaleEl=document.getElementById('scale');
@@ -228,7 +228,7 @@ function relate(a,b){
   return out.join(' ');
 }
 function facts(it){const d=diff(it.s,it.e);const p=[range(it)];
-  const w=WORDS[it.cat.kind];if(!isPt(it))p.push(`${w[2]} ${d.toLocaleString()} year${d===1?'':'s'}`);
+  const w=WORDS[it.cat.kind];if(!isPt(it))p.push(it.live&&it.cat.kind==='p'?`age ${d}`:`${w[2]} ${d.toLocaleString()} year${d===1?'':'s'}${it.live?' so far':''}`);
   p.push(isPt(it)?ago(it.s):`${w[3]} ${ago(it.s)}`);return p.join(' · ')}
 function showTip(it,x,y){
   if(!it){tip.style.display='none';return}

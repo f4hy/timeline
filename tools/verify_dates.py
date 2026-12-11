@@ -147,7 +147,8 @@ def verify(rows):
     counts = {}
     for r in rows:
         q = r["wikidata"].strip()
-        s = int(r["start"]); e = int(r["end"]) if r["end"].strip() else None
+        live = r["end"].strip() == "present"  # still alive / ongoing: Wikidata should have no end
+        s = int(r["start"]); e = int(r["end"]) if r["end"].strip() and not live else None
         if not q or q not in ents:
             status, ws, we, label = "no id", "", "", ""
             q = q or ""
@@ -169,13 +170,15 @@ def verify(rows):
                 else:  # a moment: point in time, publication date, then start
                     sp, sv = pick(cl, ["P585", "P577", "P580", "P571"]); ep, ev = None, []
             a, ws = verdict(s, sv); b, we = verdict(e, ev)
+            if live:
+                b, we = ("differs", verdict(0, ev)[1]) if ev else ("ok", "")
             order = ["differs", "missing", "close", "ok"]
             status = next(x for x in order if x in (a, b))
         if status != "ok" and r.get("check", "").strip():
             status = "reviewed"
             label += " — " + r["check"].strip()
         counts[status] = counts.get(status, 0) + 1
-        ours = f"{s}" + (f" to {e}" if e is not None else "") + (" (approx)" if r["approx"].strip() else "")
+        ours = f"{s}" + (" to present" if live else f" to {e}" if e is not None else "") + (" (approx)" if r["approx"].strip() else "")
         lines.append(f"| {r['lane']} | {r['name']} | {ours} | {ws} | {we} | {q} {label} | **{status}** |" if status != "ok"
                      else f"| {r['lane']} | {r['name']} | {ours} | {ws} | {we} | {q} | ok |")
     lines[2] += "  Totals: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))

@@ -137,7 +137,7 @@ mat,Augustin-Louis Cauchy,1789,1857,,Rigorous analysis,Q8814,,
 mat,Nikolai Lobachevsky,1792,1856,,Non-Euclidean geometry,Q129199,,
 mat,Niels Henrik Abel,1802,1829,,No formula for the quintic,Q124115,,
 mat,Évariste Galois,1811,1832,,"Group theory, died at 20",Q7091,,
-mat,Ada Lovelace,1815,1852,,First published program,Q7259,,
+mat,Ada Lovelace,1815,1852,,"The first programmer: published the first program, 1843",Q7259,,
 mat,George Boole,1815,1864,,Boolean logic,Q134661,,
 mat,Bernhard Riemann,1826,1866,,"Riemann hypothesis, curved geometry",Q42299,,
 mat,Georg Cantor,1845,1918,,Infinite sets,Q76420,,
@@ -149,6 +149,7 @@ mat,John von Neumann,1903,1957,,"Game theory, computer architecture",Q17455,,
 mat,Andrey Kolmogorov,1903,1987,,Axioms of probability,Q153224,,
 mat,Kurt Gödel,1906,1978,,Incompleteness theorems,Q41390,,
 mat,Alan Turing,1912,1954,,"Computability, codebreaking",Q7251,,
+mat,Donald Knuth,1938,present,,"The Art of Computer Programming, TeX",Q17457,,
 mat,Paul Erdős,1913,1996,,"1,500 papers, Erdős number",Q173746,,
 mat,Alexander Grothendieck,1928,2014,,Modern algebraic geometry,Q77141,,
 mat,Claude Shannon,1916,2001,,"Father of information theory, the bit",Q92760,,
@@ -337,7 +338,7 @@ bld,Angkor Wat,1113,1150,y,Largest religious monument,Q43473,,"Built under Surya
 bld,Notre-Dame de Paris,1163,1345,,Gothic cathedral,Q2981,,Built 1163–1345; Wikidata end 2024 is the reopening after the fire.
 bld,Alhambra,1238,1358,y,Moorish palace in Granada,Q47476,,Nasrid palace built c. 1238–1358.
 bld,Forbidden City,1406,1420,,Imperial palace in Beijing,Q80290,,Built 1406–1420; Wikidata 1923 is a later event.
-bld,Machu Picchu,1450,,y,Inca citadel in the Andes,Q676203,,
+bld,Machu Picchu,1450,1472,y,Inca citadel in the Andes,Q676203,,Built from c. 1450 as an estate for Pachacuti (r. 1438–1472); some work may have continued under Topa Inca.
 bld,St. Peter's Basilica,1506,1626,,Vatican basilica,Q12512,,Built 1506–1626.
 bld,Taj Mahal,1632,1653,,Mughal mausoleum in Agra,Q9141,,"Begun 1631/1632, complex finished 1653."
 bld,Palace of Versailles,1661,1710,y,Louis XIV's palace,Q2946,,Louis XIV's expansion from 1661; main works to c. 1710.
@@ -362,3 +363,4 @@ evt,Telephone,1876,,,Bell's patent,Q13443401,Invention of the telephone,"Bell's 
 evt,Penicillin,1928,,,Fleming discovers it,Q3042914,History of penicillin,"Fleming, September 1928."
 evt,Transistor,1947,,,Invented at Bell Labs,Q2335216,History of the transistor,"Bell Labs, December 1947."
 evt,Sputnik 1,1957,,,First artificial satellite,Q80811,,Launched 4 October 1957.
+evt,Human software engineering,1948,2026,,From the first stored program to coding agents writing the code,Q80993,Software engineering,"Start: Manchester Baby runs the first stored program, 21 June 1948. End: March 2026, when coding agents took over the coding."
