@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Who lived when · phone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Phone version of index.html: time runs down the screen. Drag the strip to travel through time;
+   the reading line picks a year and the list beside it shows everyone alive then. Same data.csv. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101216);--ink:light-dark(#15171c,#e9eaee);--mut:light-dark(#5b626e,#9aa1ad);
+--band:light-dark(#f4f5f7,#161920);--line:light-dark(#dde0e6,#2a2e36);--panel:light-dark(#fafafb,#14171c);
+--on:light-dark(#ffffff,#101216);
+--sci:light-dark(#2459d6,#79a6ff);--phi:light-dark(#b0256c,#f281bb);--mat:light-dark(#0b7f58,#4fd29f);
+--art:light-dark(#a86c12,#e8b55a);--emp:light-dark(#b42318,#f3806f);--evt:light-dark(#3b4658,#b7c3d6);
+--rul:light-dark(#6b3fb8,#b9a0ff);--bld:light-dark(#0b7186,#5ccbe0)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 "Inter Tight",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;
+  height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--sci);outline-offset:2px}
+header{padding:10px 12px 8px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.top{display:flex;align-items:center;gap:10px}
+h1{font:600 19px/1 Fraunces,Georgia,serif;letter-spacing:-.01em;margin:0}
+.top a{margin-left:auto;color:var(--mut);font-size:13px}
+#year{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#year b{font:600 30px/1 Fraunces,Georgia,serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#year span{color:var(--mut);font-size:14px}
+.scroll{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}
+.scroll::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:3px 11px 3px 8px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);font-weight:500;font-size:14px;white-space:nowrap}
+.chip i{width:11px;height:11px;border-radius:3px;background:var(--c);opacity:.35}
+.chip[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--bg))}
+.chip[aria-pressed=true] i{opacity:1}
+.tools{display:flex;gap:6px}
+.tools select,#q{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:4px 8px;font-size:16px}
+.tools select{flex:none;max-width:44%}
+#q{flex:1;width:100%}
+main{flex:1;display:grid;grid-template-columns:42% 58%;min-height:0;position:relative}
+.stage{position:relative;border-right:1px solid var(--line)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.zoom{position:absolute;right:6px;bottom:calc(8px + env(safe-area-inset-bottom));display:grid;gap:6px}
+.zoom button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:20px;line-height:1;box-shadow:0 2px 8px rgb(0 0 0/.12)}
+#list{overflow-y:auto;overscroll-behavior:contain;padding:4px 0 calc(16px + env(safe-area-inset-bottom))}
+#list h3{position:sticky;top:-4px;margin:0;padding:8px 12px 4px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);background:var(--bg);display:flex;align-items:center;gap:6px;z-index:1}
+#list h3 i{width:9px;height:9px;border-radius:2px;background:var(--c)}
+.it{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 12px 7px;border-left:3px solid var(--c);margin:2px 0}
+.it:active{background:var(--band)}
+.it[aria-current=true]{background:color-mix(in srgb,var(--c) 12%,var(--bg))}
+.it .n{font-weight:600;font-size:15px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .s{color:var(--mut);font-size:13px;display:block}
+.it .t{display:block;height:4px;border-radius:2px;background:color-mix(in srgb,var(--c) 22%,var(--bg));margin-top:5px;position:relative}
+.it .t u{position:absolute;top:-2px;width:3px;height:8px;border-radius:1px;background:var(--c);transform:translateX(-50%)}
+.empty{color:var(--mut);padding:16px 12px;font-size:14px}
+dialog{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:none;max-height:78dvh;border:0;border-radius:16px 16px 0 0;padding:6px 16px calc(16px + env(safe-area-inset-bottom));
+  background:var(--panel);color:var(--ink);box-shadow:0 -8px 30px rgb(0 0 0/.2);overflow-y:auto}
+dialog::backdrop{background:rgb(0 0 0/.3)}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+dialog h2{font:600 22px/1.15 Fraunces,Georgia,serif;margin:0 0 4px;display:flex;gap:8px;align-items:center}
+dialog h2 i{flex:none;width:12px;height:12px;border-radius:3px;background:var(--c)}
+dialog .m{color:var(--mut);font-size:14px}
+dialog p{margin:8px 0}
+dialog a{color:inherit}
+.rel{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:10px 0}
+.acts{display:flex;gap:8px;margin:12px 0}
+.acts button{min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:500}
+.cs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cs button{border:0;border-radius:7px;padding:5px 9px;font-size:14px;min-height:32px;background:color-mix(in srgb,var(--c) 15%,var(--bg))}
+#probe{position:absolute;visibility:hidden}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Who lived when</h1><a href="index.html">Full timeline</a></div>
+  <div id="year" aria-live="polite"><b>&nbsp;</b><span></span></div>
+  <div class="scroll" id="chips"></div>
+  <div class="tools">
+    <select id="era" aria-label="Jump to an era">
+      <option value="">Jump to…</option>
+      <option value="-2560,1500">Pyramids</option>
+      <option value="-400,700">Classical Greece</option>
+      <option value="0,600">Roman Empire</option>
+      <option value="1000,700">Middle Ages</option>
+      <option value="1500,500">Renaissance</option>
+      <option value="1650,300">Scientific revolution</option>
+      <option value="1900,250">Modern</option>
+      <option value="2000,6000">All history</option>
+    </select>
+    <input id="q" list="names" placeholder="Find a name" aria-label="Find a person, empire, building or event" enterkeyhint="search">
+    <datalist id="names"></datalist>
+  </div>
+</header>
+<main>
+  <div class="stage" id="stage"><canvas id="cv" aria-label="Timeline: drag up and down to move through time, pinch to zoom"></canvas>
+    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div></div>
+  <div id="list"></div>
+</main>
+<dialog id="sheet"></dialog>
+<div id="probe"></div>
+<script type="module">
+{
+const NOW=new Date().getFullYear(),MINY=-3300,MAXY=NOW;
+const CATS=[
+ {id:'evt',name:'Events',kind:'v'},{id:'emp',name:'Empires & dynasties',kind:'e'},
+ {id:'rul',name:'Rulers & leaders',kind:'r'},{id:'bld',name:'Wonders & buildings',kind:'b'},
+ {id:'phi',name:'Philosophers',kind:'p'},{id:'mat',name:'Mathematicians',kind:'p'},
+ {id:'sci',name:'Scientists',kind:'p'},{id:'art',name:'Artists & writers',kind:'p'}];
+const ITEMS=[];
+function parseCSV(t){const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=ch}
+  if(f||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>r.some(x=>x.trim()))}
+const listEl=document.getElementById('list');
+let csvText;
+try{const r=await fetch('data.csv',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);csvText=await r.text()}
+catch(err){listEl.innerHTML='<p class="empty"><b>Could not load data.csv.</b> Serve this folder (for example <code>python3 -m http.server 8000</code>) and open it over http.</p>';throw err}
+{const [head,...rows]=parseCSV(csvText);const ix=Object.fromEntries(head.map((h,i)=>[h.trim(),i]));const byId=Object.fromEntries(CATS.map(c=>[c.id,c]));
+  for(const c of CATS)c.items=[];
+  for(const r of rows){const c=byId[r[ix.lane]?.trim()];const s=parseInt(r[ix.start],10);if(!c||Number.isNaN(s))continue;
+    const et=(r[ix.end]||'').trim(),live=et==='present',e=live?NOW:et?parseInt(et,10):s;
+    const it={name:r[ix.name].trim(),s,e,live,ap:!!r[ix.approx]?.trim(),note:(r[ix.note]||'').trim(),qid:(r[ix.wikidata]||'').trim(),cat:c};c.items.push(it);ITEMS.push(it)}
+  for(const c of CATS)c.items.sort((a,b)=>a.s-b.s)}
+
+const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
+const astro=y=>y<0?y+1:y; // no year zero
+const diff=(a,b)=>astro(b)-astro(a);
+const fmt=y=>y<0?`${-y} BCE`:y<1000?`${y} CE`:`${y}`;
+const range=it=>{const c=it.ap?'c. ':'';if(it.live)return `${c}${fmt(it.s)} – present`;if(it.s===it.e)return c+fmt(it.s);
+  if(it.s<0&&it.e<0)return `${c}${-it.s}–${-it.e} BCE`;if(it.s<0)return `${c}${-it.s} BCE – ${it.e} CE`;
+  if(it.e<1000)return `${c}${it.s}–${it.e} CE`;return `${c}${it.s}–${it.e}`};
+const ago=y=>{const d=diff(y,NOW);return d<=0?'this year':`${d.toLocaleString()} years ago`};
+const isPt=it=>it.s===it.e&&!it.live;
+const overl=(a,b)=>a.s<=b.e&&a.e>=b.s;
+const WORDS={p:['was born','died','lived','born'],r:['came to power','left power','ruled','came to power'],
+  b:['was begun','was completed','built over','begun'],e:['began','ended','lasted','began'],v:['began','ended','lasted','began']};
+const verb=(it,end)=>isPt(it)?(it.cat.kind==='b'?'was built':'happened'):WORDS[it.cat.kind][end?1:0];
+const yrs=n=>`${n.toLocaleString()} year${n===1?'':'s'}`;
+function relate(a,b){
+  const out=[];
+  if(isPt(a)&&b.cat.kind==='p'&&overl(a,b))return `${esc(b.name)} was about ${diff(b.s,a.s)} at the time.`;
+  if(isPt(b)&&a.cat.kind==='p'&&overl(a,b))return `${esc(a.name)} was about ${diff(a.s,b.s)} at the time of ${esc(b.name)}.`;
+  const d=diff(b.s,a.s);
+  out.push(d===0?`Same start year as ${esc(b.name)}.`:`${esc(a.name)} ${verb(a)} ${yrs(Math.abs(d))} ${d>0?'after':'before'} ${esc(b.name)} ${verb(b)}.`);
+  const ov=Math.min(astro(a.e),astro(b.e))-Math.max(astro(a.s),astro(b.s));
+  if(ov>0&&!isPt(a)&&!isPt(b))out.push(`Overlapped for ${yrs(ov)}.`);
+  else if(a.s>b.e)out.push(`That is ${yrs(diff(b.e,a.s))} after ${esc(b.name)} ${verb(b,1)}.`);
+  else if(b.s>a.e)out.push(`${esc(a.name)} ${verb(a,1)} ${yrs(diff(a.e,b.s))} before ${esc(b.name)} ${verb(b)}.`);
+  return out.join(' ');
+}
+function facts(it){const d=diff(it.s,it.e);const p=[range(it)];
+  const w=WORDS[it.cat.kind];if(!isPt(it))p.push(it.live&&it.cat.kind==='p'?`age ${d}`:`${w[2]} ${d.toLocaleString()} year${d===1?'':'s'}${it.live?' so far':''}`);
+  p.push(isPt(it)?ago(it.s):`${w[3]} ${ago(it.s)}`);return p.join(' · ')}
+// what an item is doing in year y, in a few words
+function status(it,y){
+  if(isPt(it)){const d=diff(it.s,y);return d===0?'this year':d>0?`${d} year${d===1?'':'s'} earlier`:`in ${-d} year${d===-1?'':'s'}`}
+  const n=diff(it.s,y),k=it.cat.kind,last=y===it.e&&!it.live;
+  if(k==='p')return n===0?'born':last?`dies, age ${n}`:`age ${n}`;
+  if(k==='r')return n===0?'comes to power':last?`leaves power after ${n} years`:`year ${n+1} in power`;
+  if(k==='b')return n===0?'construction begins':last?'completed':`year ${n+1} of construction`;
+  return n===0?'begins':last?`ends after ${n.toLocaleString()} years`:`year ${(n+1).toLocaleString()}`;
+}
+
+// ---- state
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
+const yearEl=document.getElementById('year'),sheet=document.getElementById('sheet');
+let W=160,H=500,dpr=1,k=1.5,yr=1640,sel=null,col={},cols=0;
+const OFF_AT_START=['emp','rul','bld'];
+let on=new Set(CATS.map(c=>c.id).filter(id=>!OFF_AT_START.includes(id)));
+try{const s=JSON.parse(localStorage.getItem('wlw-on2')||'null');if(Array.isArray(s))on=new Set(s)}catch(e){}
+const save=()=>{try{localStorage.setItem('wlw-on2',JSON.stringify([...on]))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('wlw-m-view')||'null');if(s){yr=s.yr;k=s.k}}catch(e){}
+const saveView=()=>{try{localStorage.setItem('wlw-m-view',JSON.stringify({yr,k}))}catch(e){}};
+
+const AXW=46,LY=()=>Math.round(H*.36);
+const Y=t=>LY()+(t-yr)*k;
+const yearAt=y=>yr+(y-LY())/k;
+const kMin=()=>H/6000,kMax=()=>H/25;
+const clamp=()=>{k=Math.max(kMin(),Math.min(kMax(),k));yr=Math.max(MINY,Math.min(MAXY,yr))};
+
+function readColors(){
+  const p=document.getElementById('probe');const get=v=>{p.style.color=`var(${v})`;return getComputedStyle(p).color};
+  col={bg:get('--bg'),ink:get('--ink'),mut:get('--mut'),band:get('--band'),line:get('--line')};
+  for(const c of CATS)c.col=get('--'+c.id);
+}
+// pack each lane into thin columns, oldest first
+function pack(){cols=0;
+  for(const c of CATS){const ends=[];
+    for(const it of c.items){const e=Math.max(it.e,it.s+12);let r=ends.findIndex(x=>x<=it.s-2);if(r<0){r=ends.length;ends.push(0)}ends[r]=e;it.col=r}
+    c.cols=ends.length;c.x0=null;if(on.has(c.id)){c.x0=cols;cols+=c.cols}}
+}
+function pickStep(){for(const s of [1,2,5,10,20,25,50,100,200,250,500,1000])if(s*k>=46)return s;return 1000}
+const rr=(x,y,w,h,r)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,Math.min(r,w/2,h/2));else ctx.rect(x,y,w,h)};
+
+let pending=false;const req=()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw();renderList()})}};
+function geom(){const lanes=CATS.filter(c=>c.x0!=null).length,gap=5,room=W-AXW-8-gap*Math.max(0,lanes-1);
+  const cw=Math.max(1.5,Math.min(7,room/Math.max(1,cols)));return{cw,gap}}
+function barX(it,g){let x=AXW;for(const c of CATS){if(c.x0==null)continue;if(c===it.cat)return x+it.col*g.cw;x+=c.cols*g.cw+g.gap}return -99}
+function draw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=col.bg;ctx.fillRect(0,0,W,H);
+  const step=pickStep(),g=geom(),top=yearAt(0),bot=yearAt(H);
+  for(let t=Math.floor(top/step)*step;t<bot;t+=step)if(((Math.floor(t/step)%2)+2)%2===0){ctx.fillStyle=col.band;ctx.fillRect(0,Y(t),W,step*k)}
+  if(sel){const a=Y(sel.s),b=Math.max(Y(sel.e),a+2);ctx.fillStyle=sel.cat.col;ctx.globalAlpha=.1;ctx.fillRect(0,a,W,b-a);ctx.globalAlpha=.7;ctx.fillRect(0,a,W,1.5);ctx.fillRect(0,b-1.5,W,1.5);ctx.globalAlpha=1}
+  for(const c of CATS){if(c.x0==null)continue;
+    for(const it of c.items){const y0=Y(it.s),y1=Y(it.e);if(y1<-10||y0>H+10)continue;
+      const x=barX(it,g),cross=it.s<=Math.round(yr)&&it.e>=Math.round(yr);
+      ctx.globalAlpha=sel?(it===sel||overl(it,sel)?1:.2):(cross?1:.55);ctx.fillStyle=c.col;
+      if(isPt(it)){const s=Math.max(3,g.cw*.9),cx=x+g.cw/2;ctx.beginPath();ctx.moveTo(cx,y0-s);ctx.lineTo(cx+s,y0);ctx.lineTo(cx,y0+s);ctx.lineTo(cx-s,y0);ctx.fill()}
+      else{rr(x+.3,y0,Math.max(1.2,g.cw-.8),Math.max(2,y1-y0),1);ctx.fill()}
+      if(it===sel){ctx.globalAlpha=1;ctx.strokeStyle=col.ink;ctx.lineWidth=1.5;rr(x-1.2,y0-1.5,g.cw+1.6,Math.max(2,y1-y0)+3,2);ctx.stroke()}
+    }}
+  ctx.globalAlpha=1;
+  // year axis
+  ctx.fillStyle=col.bg;ctx.globalAlpha=.88;ctx.fillRect(0,0,AXW-4,H);ctx.globalAlpha=1;
+  ctx.font='500 12px "Inter Tight",system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+  for(let t=Math.ceil(top/step)*step;t<=bot;t+=step){const y=Y(t);ctx.fillStyle=col.line;ctx.fillRect(AXW-10,y,6,1);
+    ctx.fillStyle=col.mut;const lab=t===0?'1 CE':t<0?`${-t} BC`:`${t}`;ctx.fillText(lab,4,y)}
+  const ny=Y(NOW);if(ny<H){ctx.fillStyle=col.ink;ctx.globalAlpha=.4;ctx.fillRect(AXW,ny,W,1);ctx.globalAlpha=1}
+  // reading line
+  const ly=LY();ctx.fillStyle=col.ink;ctx.fillRect(0,ly-.75,W,1.5);
+  ctx.beginPath();ctx.moveTo(W,ly-6);ctx.lineTo(W-7,ly);ctx.lineTo(W,ly+6);ctx.fill();
+  // lifetime ruler
+  const L=80*k;if(L>=6&&L<H*.45){const x=AXW-3,y=H-L-12;ctx.fillStyle=col.bg;ctx.fillRect(0,y-22,AXW,L+30);ctx.fillStyle=col.ink;
+    ctx.fillRect(x-1,y,2,L);ctx.fillRect(x-5,y,8,1.5);ctx.fillRect(x-5,y+L-1.5,8,1.5);ctx.textAlign='right';ctx.font='600 11px "Inter Tight",system-ui,sans-serif';ctx.fillText('80 yrs',x-7,y+L/2);ctx.font='500 10px "Inter Tight",system-ui,sans-serif';ctx.fillStyle=col.mut;ctx.fillText('a life',x-7,y+L/2+12)}
+  const Y0=Math.round(yr);yearEl.firstChild.textContent=fmt(Y0);yearEl.lastChild.textContent=ago(Y0);
+}
+
+// ---- list of who is alive at the reading line
+let lastKey='';
+function renderList(){
+  const y=Math.round(yr),win=Math.max(1,Math.round(14/k)),key=`${y}|${win}|${[...on]}|${sel?.name}`;if(key===lastKey)return;lastKey=key;
+  let html='',n=0;
+  for(const c of CATS){if(!on.has(c.id))continue;
+    const its=c.items.filter(it=>isPt(it)?Math.abs(it.s-y)<=win:it.s<=y&&it.e>=y);if(!its.length)continue;n+=its.length;
+    html+=`<h3 style="--c:var(--${c.id})"><i></i>${c.name}</h3>`+its.map(it=>{
+      const p=isPt(it)?null:Math.max(0,Math.min(1,diff(it.s,y)/Math.max(1,diff(it.s,it.e))));
+      return `<button class="it" style="--c:var(--${c.id})" data-i="${ITEMS.indexOf(it)}" aria-current="${it===sel}"><span class="n">${esc(it.name)}</span><span class="s">${esc(status(it,y))} · ${esc(range(it))}</span>${p==null?'':`<span class="t"><u style="left:${(p*100).toFixed(1)}%"></u></span>`}</button>`}).join('');
+  }
+  listEl.innerHTML=n?html:`<p class="empty">Nobody in the lanes you have on was alive in ${fmt(y)}. Drag the timeline to move through time, or turn on more lanes above.</p>`;
+}
+listEl.addEventListener('click',e=>{const b=e.target.closest('.it');if(b)openSheet(ITEMS[+b.dataset.i])});
+
+// ---- detail sheet
+let prev=null;
+function openSheet(it,from){
+  sel=it;req();
+  const cs=ITEMS.filter(i=>i!==it&&on.has(i.cat.id)&&overl(i,it)).sort((a,b)=>a.s-b.s);
+  sheet.innerHTML=`<div class="grab"></div><h2 style="--c:var(--${it.cat.id})"><i></i>${esc(it.name)}</h2>
+    <div class="m">${esc(facts(it))}</div>${it.note?`<p>${esc(it.note)}</p>`:''}
+    ${from&&from!==it?`<div class="rel">${relate(it,from)}</div>`:''}
+    <div class="acts"><button id="go">Go to ${esc(fmt(it.s))}</button><button id="close">Close</button></div>
+    <div class="m">${isPt(it)?'Alive or under way at the time':'At the same time'} (${cs.length}):</div>
+    <div class="cs">${cs.map(i=>`<button style="--c:var(--${i.cat.id})" data-i="${ITEMS.indexOf(i)}">${esc(i.name)}</button>`).join('')}</div>
+    ${/^Q\d+$/.test(it.qid)?`<p class="m">Source: <a href="https://www.wikidata.org/wiki/${it.qid}">Wikidata ${it.qid}</a></p>`:''}`;
+  if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
+}
+sheet.addEventListener('click',e=>{
+  if(e.target===sheet){const r=sheet.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right){sheet.close();return}}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='close')return sheet.close();
+  if(b.id==='go'){sheet.close();flyTo(sel.s,Math.max(k,Math.min(kMax(),H*.5/Math.max(30,sel.e-sel.s))));return}
+  if(b.dataset.i)openSheet(ITEMS[+b.dataset.i],sel)});
+sheet.addEventListener('close',()=>req());
+
+// ---- movement
+let anim=null;
+function flyTo(y,k2=k){cancelAnimationFrame(anim);const y0=yr,k0=k,t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:500;
+  const st=t=>{const p=dur?Math.min(1,(t-t0)/dur):1,e=1-(1-p)**3;yr=y0+(y-y0)*e;k=k0*Math.pow(k2/k0,e);clamp();draw();renderList();if(p<1)anim=requestAnimationFrame(st);else saveView()};anim=requestAnimationFrame(st)}
+function zoomAt(py,f){const t=yearAt(py);k=k*f;clamp();yr=t-(py-LY())/k;clamp();req();saveView()}
+
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const ptrs=new Map();let drag=null,pinch=null,vel=0,lastT=0,coast=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);cancelAnimationFrame(anim);cancelAnimationFrame(coast);const p=pos(e);ptrs.set(e.pointerId,p);
+  if(ptrs.size===1){drag={...p,yr,moved:false,ly:p.y};vel=0;lastT=performance.now()}
+  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.abs(a.y-b.y)+Math.abs(a.x-b.x)*.3||1,k,t:yearAt((a.y+b.y)/2)};drag=null}});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const p=pos(e);ptrs.set(e.pointerId,p);
+  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.abs(a.y-b.y)+Math.abs(a.x-b.x)*.3||1;k=pinch.k*d/pinch.d;clamp();yr=pinch.t-((a.y+b.y)/2-LY())/k;clamp();req()}
+  else if(drag){const dy=p.y-drag.y;if(Math.abs(dy)>6)drag.moved=true;
+    if(drag.moved){const now=performance.now(),dt=Math.max(1,now-lastT);vel=.8*vel+.2*((p.y-drag.ly)/dt);drag.ly=p.y;lastT=now;yr=drag.yr-dy/k;clamp();req()}}});
+function hitAt(p){const g=geom(),t=yearAt(p.y),tol=10/k;let best=null,bd=1e9;
+  for(const c of CATS){if(c.x0==null)continue;for(const it of c.items){if(t<it.s-tol||t>it.e+tol)continue;const x=barX(it,g)+g.cw/2,d=Math.abs(p.x-x);if(d<Math.max(8,g.cw)&&d<bd){bd=d;best=it}}}
+  return best}
+const end=e=>{if(!ptrs.has(e.pointerId))return;const p=pos(e);
+  if(drag&&!drag.moved&&e.type==='pointerup'){const it=hitAt(p);if(it)openSheet(it,sel!==it?sel:null);else{sel=null;flyTo(yearAt(p.y))}}
+  else if(drag&&drag.moved&&performance.now()-lastT<80&&Math.abs(vel)>.05){let v=vel,t0=performance.now();
+    const st=t=>{const dt=t-t0;t0=t;yr-=v*dt/k;v*=Math.pow(.995,dt);clamp();draw();renderList();if(Math.abs(v)>.01&&yr>MINY&&yr<MAXY)coast=requestAnimationFrame(st);else saveView()};coast=requestAnimationFrame(st)}
+  else saveView();
+  ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)drag=null;req()};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+cv.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(coast);const p=pos(e);
+  if(e.ctrlKey)zoomAt(p.y,Math.exp(-e.deltaY*.01));else{yr+=e.deltaY/k*.6;clamp();req();saveView()}},{passive:false});
+document.getElementById('zin').onclick=()=>zoomAt(LY(),1.6);document.getElementById('zout').onclick=()=>zoomAt(LY(),1/1.6);
+addEventListener('keydown',e=>{if(e.target.matches('input,select')||sheet.open)return;
+  if(e.key==='ArrowUp'){yr-=40/k}else if(e.key==='ArrowDown'){yr+=40/k}else if(e.key==='+'||e.key==='=')return zoomAt(LY(),1.4);else if(e.key==='-')return zoomAt(LY(),1/1.4);else return;clamp();req();saveView()});
+
+// ---- controls
+const chips=document.getElementById('chips');
+chips.innerHTML=CATS.map(c=>`<button class="chip" id="c-${c.id}" data-c="${c.id}" style="--c:var(--${c.id})"><i></i>${c.name}</button>`).join('');
+function syncChips(){for(const c of CATS)document.getElementById('c-'+c.id).setAttribute('aria-pressed',on.has(c.id))}
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.c;on.has(id)?on.delete(id):on.add(id);
+  if(sel&&!on.has(sel.cat.id))sel=null;syncChips();save();pack();lastKey='';req()});
+document.getElementById('era').addEventListener('change',e=>{if(!e.target.value)return;const [y,span]=e.target.value.split(',').map(Number);flyTo(y,H/span);e.target.value=''});
+const q=document.getElementById('q');document.getElementById('names').innerHTML=ITEMS.map(i=>`<option value="${esc(i.name)}">`).join('');
+function find(){const v=q.value.trim().toLowerCase();if(!v)return;const it=ITEMS.find(i=>i.name.toLowerCase()===v)||ITEMS.find(i=>i.name.toLowerCase().includes(v));
+  if(!it)return;q.value='';q.blur();if(!on.has(it.cat.id)){on.add(it.cat.id);syncChips();save();pack()}sel=it;flyTo(Math.round((it.s+it.e)/2),Math.max(k,Math.min(kMax(),H*.5/Math.max(30,it.e-it.s))));openSheet(it)}
+q.addEventListener('change',find);q.addEventListener('keydown',e=>{if(e.key==='Enter')find()});
+
+function resize(){dpr=window.devicePixelRatio||1;W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);if(!localStorage.getItem('wlw-m-view'))k=H/400;clamp();draw();renderList()}
+readColors();syncChips();pack();
+new ResizeObserver(resize).observe(stage);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();req()});
+if(document.fonts)document.fonts.ready.then(req);
+}
+</script>
+</body>
+</html>

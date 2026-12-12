@@ -8,6 +8,9 @@ Browsers won't let a page opened from disk read `data.csv`, so serve the folder:
 
     python3 -m http.server 8000     # then open http://localhost:8000
 
+`mobile.html` is a phone version that reads the same data: time runs down the screen; drag to move through it,
+and the list beside the strip shows everyone alive in the year under the reading line. Tap a name for details.
+
 ## Data: `data.csv`
 
 | column | meaning |
